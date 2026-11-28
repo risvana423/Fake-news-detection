@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Fake News Detection System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- HEADER -->
+
+    <div class="header-section">
+
+        <div class="logo">📰</div>
+
+        <h1>Fake News Detection System</h1>
+
+        <p class="subtitle">
+            AI Powered News Verification
+        </p>
+
+    </div>
+
+
+    <!-- NEWS BANNER -->
+
+    <div class="news-banner">
+
+        <span class="banner-icon">📰</span>
+
+        <div class="banner-text">
+            <strong>News Alert:</strong>
+            Always verify news before sharing.
+        </div>
+
+    </div>
+
+
+    <!-- NEWS INPUT FORM -->
+
+    <div class="input-section">
+
+        <h2>🔍 Verify Your News</h2>
+
+        <p class="section-description">
+            Enter the news title and content below to check whether
+            the news is real or fake.
+        </p>
+
+
+        <form action="/predict" method="POST">
+
+            <label>News Title</label>
+
+            <input
+                type="text"
+                name="title"
+                placeholder="Enter News Title"
+                required
+            >
+
+
+            <label>News Content</label>
+
+            <textarea
+                name="text"
+                rows="7"
+                placeholder="Paste the complete news here..."
+                required
+            ></textarea>
+
+
+            <button type="submit">
+                🔍 Check News
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- PREDICTION RESULT -->
+
+    {% if prediction %}
+
+    <div class="result">
+
+        <div class="result-title">
+
+            <span>Prediction Result</span>
+
+        </div>
+
+        <h2>{{ prediction }}</h2>
+
+
+        {% if confidence %}
+
+        <div class="confidence-box">
+
+            <h3>🤖 Confidence Level</h3>
+
+            <div class="confidence-bar">
+
+                <div
+                    class="confidence-fill"
+                    style="width: {{ confidence }}%;">
+                </div>
+
+            </div>
+
+            <p>
+                <strong>{{ confidence }}%</strong>
+                confidence
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- DASHBOARD -->
+
+    <div class="section-title">
+
+        <h2>📊 Dashboard Overview</h2>
+
+    </div>
+
+
+    <div class="dashboard">
+
+
+        <div class="card total-card">
+
+            <div class="card-icon">📰</div>
+
+            <h3>Total News</h3>
+
+            <p>{{ total_news }}</p>
+
+        </div>
+
+
+        <div class="card real-card">
+
+            <div class="card-icon">🟢</div>
+
+            <h3>Real News</h3>
+
+            <p>{{ real_news }}</p>
+
+        </div>
+
+
+        <div class="card fake-card">
+
+            <div class="card-icon">🔴</div>
+
+            <h3>Fake News</h3>
+
+            <p>{{ fake_news }}</p>
+
+        </div>
+
+
+        <div class="card accuracy-card">
+
+            <div class="card-icon">🤖</div>
+
+            <h3>Accuracy</h3>
+
+            <p>{{ accuracy }}</p>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- CHARTS -->
+
+    <div class="section-title">
+
+        <h2>📈 News Analytics</h2>
+
+    </div>
+
+
+    <div class="chart-container">
+
+
+        <div class="chart-box">
+
+            <h2>📊 News Distribution</h2>
+
+            <canvas id="pieChart"></canvas>
+
+        </div>
+
+
+        <div class="chart-box">
+
+            <h2>📈 News Statistics</h2>
+
+            <canvas id="barChart"></canvas>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- PREDICTION HISTORY -->
+
+    <div class="history-container">
+
+        <h2>🕒 Prediction History</h2>
+
+        <p class="history-subtitle">
+            Your latest news verification results
+        </p>
+
+
+        {% if history %}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>#</th>
+                        <th>News Title</th>
+                        <th>Prediction</th>
+                        <th>Confidence</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for item in history %}
+
+                    <tr>
+
+                        <td>
+                            {{ loop.index }}
+                        </td>
+
+                        <td class="news-title-cell">
+                            {{ item.title }}
+                        </td>
+
+                        <td>
+                            {{ item.result }}
+                        </td>
+
+                        <td>
+
+                            {% if item.confidence %}
+
+                                <strong>
+                                    {{ item.confidence }}%
+                                </strong>
+
+                            {% else %}
+
+                                N/A
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+
+            </table>
+
+        </div>
+
+
+        {% else %}
+
+        <div class="empty-history">
+
+            <div class="empty-icon">📰</div>
+
+            <p>
+                No predictions yet.
+            </p>
+
+            <span>
+                Check some news to see your history here.
+            </span>
+
+        </div>
+
+        {% endif %}
+
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        <p>
+            🛡️ Fake News Detection System
+        </p>
+
+        <span>
+            AI Powered • Verify Before You Share
+        </span>
+
+    </div>
+
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+
+// =========================
+// PIE CHART
+// =========================
+
+const pie =
+    document.getElementById("pieChart");
+
+
+new Chart(pie, {
+
+    type: "pie",
+
+    data: {
+
+        labels: [
+            "Real News",
+            "Fake News"
+        ],
+
+        datasets: [{
+
+            data: [
+                60,
+                40
+            ],
+
+            backgroundColor: [
+                "#28a745",
+                "#dc3545"
+            ],
+
+            borderWidth: 2
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        plugins: {
+
+            legend: {
+
+                position: "bottom"
+
+            }
+
+        }
+
+    }
+
+});
+
+
+// =========================
+// BAR CHART
+// =========================
+
+const bar =
+    document.getElementById("barChart");
+
+
+new Chart(bar, {
+
+    type: "bar",
+
+    data: {
+
+        labels: [
+            "Total",
+            "Real",
+            "Fake"
+        ],
+
+        datasets: [{
+
+            label: "News Count",
+
+            data: [
+                100,
+                60,
+                40
+            ],
+
+            backgroundColor: [
+                "#0d6efd",
+                "#28a745",
+                "#dc3545"
+            ],
+
+            borderRadius: 8
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        plugins: {
+
+            legend: {
+
+                display: false
+
+            }
+
+        },
+
+        scales: {
+
+            y: {
+
+                beginAtZero: true
+
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+
+</body>
+
+</html>
